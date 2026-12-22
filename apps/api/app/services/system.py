@@ -45,14 +45,19 @@ def check_database_health(db: Session) -> dict[str, Any]:
         return {"connected": False, "error": str(exc)}
 
 
-def get_integration_statuses(settings: Settings) -> list[IntegrationStatusItem]:
+def get_integration_statuses(settings: Settings, db: Session | None = None) -> list[IntegrationStatusItem]:
     ffmpeg_info = detect_ffmpeg(settings.ffmpeg_path)
+    db_connected = check_database_health(db)["connected"] if db is not None else False
     return [
         IntegrationStatusItem(
             name="PostgreSQL / Database",
             category="infrastructure",
-            configured=True,
-            detail=f"Active dialect: {settings.database_dialect}",
+            configured=db_connected,
+            detail=(
+                f"Connected ({settings.database_dialect})"
+                if db_connected
+                else f"Disconnected ({settings.database_dialect})"
+            ),
         ),
         IntegrationStatusItem(
             name="FFmpeg Media Engine",

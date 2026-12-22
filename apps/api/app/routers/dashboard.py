@@ -124,5 +124,5 @@ def get_dashboard_stats(
         campaigns_by_market=campaigns_by_market,
         recent_projects=recent_projects,
         recent_campaigns=recent_campaigns,
-        integrations=get_integration_statuses(settings),
+        integrations=get_integration_statuses(settings, db=db),
     )

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   Edit3,
@@ -33,7 +34,11 @@ const DEFAULT_FORM: ProjectFormState = {
   tags: "",
 };
 
-export default function ProjectsPage() {
+function ProjectsContent() {
+  const searchParams = useSearchParams();
+  const selectedId = searchParams.get("selected");
+  const openedSelectedRef = useRef<string | null>(null);
+
   const [projects, setProjects] = useState<Project[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -82,7 +87,7 @@ export default function ProjectsPage() {
     setModalOpen(true);
   };
 
-  const openEdit = (project: Project) => {
+  const openEdit = useCallback((project: Project) => {
     setEditing(project);
     setForm({
       title: project.title,
@@ -94,7 +99,16 @@ export default function ProjectsPage() {
     });
     setFormError(null);
     setModalOpen(true);
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedId || openedSelectedRef.current === selectedId) return;
+    const match = projects.find((p) => p.id === selectedId);
+    if (match) {
+      openedSelectedRef.current = selectedId;
+      openEdit(match);
+    }
+  }, [selectedId, projects, openEdit]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -440,5 +454,19 @@ export default function ProjectsPage() {
         onClose={() => setDeleteTarget(null)}
       />
     </div>
+  );
+}
+
+export default function ProjectsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="studio-card p-10 text-center text-sm text-zinc-400">
+          Loading projects...
+        </div>
+      }
+    >
+      <ProjectsContent />
+    </Suspense>
   );
 }

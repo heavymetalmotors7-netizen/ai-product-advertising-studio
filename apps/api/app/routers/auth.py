@@ -32,12 +32,20 @@ def auth_status(db: Session = Depends(get_db)) -> AuthStatusResponse:
     return AuthStatusResponse(
         auth_required=settings.auth_required,
         user_count=user_count,
-        registration_open=True,
+        registration_open=settings.allow_self_registration or user_count == 0,
     )
 
 
 @router.post("/register", response_model=AuthTokenResponse, status_code=status.HTTP_201_CREATED)
 def register_user(payload: UserRegisterRequest, db: Session = Depends(get_db)) -> AuthTokenResponse:
+    settings = get_settings()
+    user_count = db.scalar(select(func.count(User.id))) or 0
+    if user_count > 0 and not settings.allow_self_registration:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Public self-registration is disabled for this studio.",
+        )
+
     normalized_email = payload.email.lower().strip()
     existing = db.scalar(select(User).where(User.email == normalized_email))
     if existing is not None:
@@ -46,7 +54,6 @@ def register_user(payload: UserRegisterRequest, db: Session = Depends(get_db)) -
             detail="An account with this email already exists.",
         )
 
-    user_count = db.scalar(select(func.count(User.id))) or 0
     role = "admin" if user_count == 0 else "producer"
 
     user = User(

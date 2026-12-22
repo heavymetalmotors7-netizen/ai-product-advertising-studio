@@ -42,6 +42,10 @@ def test_projects_crud_and_cascade_delete(client):
     assert search.json()["total"] == 1
     assert search.json()["items"][0]["campaign_count"] == 1
 
+    # Blank title and explicit null rejected with 422
+    assert client.post("/api/v1/projects", json={"title": "   "}).status_code == 422
+    assert client.patch(f"/api/v1/projects/{project_id}", json={"title": None}).status_code == 422
+
     # Update
     upd = client.patch(f"/api/v1/projects/{project_id}", json={"status": "in_review"})
     assert upd.status_code == 200

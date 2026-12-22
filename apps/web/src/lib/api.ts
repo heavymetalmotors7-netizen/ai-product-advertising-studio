@@ -115,11 +115,12 @@ export const api = {
   },
 
   projects: {
-    list: (params?: { q?: string; status?: string; market?: string }) => {
+    list: (params?: { q?: string; status?: string; market?: string; limit?: number }) => {
       const qs = new URLSearchParams();
       if (params?.q) qs.set("q", params.q);
       if (params?.status) qs.set("status", params.status);
       if (params?.market) qs.set("market", params.market);
+      if (params?.limit) qs.set("limit", String(params.limit));
       const query = qs.toString();
       return request<ProjectListResponse>(`/projects${query ? `?${query}` : ""}`);
     },
@@ -163,12 +164,14 @@ export const api = {
       project_id?: string;
       mode?: string;
       status?: string;
+      limit?: number;
     }) => {
       const qs = new URLSearchParams();
       if (params?.q) qs.set("q", params.q);
       if (params?.project_id) qs.set("project_id", params.project_id);
       if (params?.mode) qs.set("mode", params.mode);
       if (params?.status) qs.set("status", params.status);
+      if (params?.limit) qs.set("limit", String(params.limit));
       const query = qs.toString();
       return request<CampaignListResponse>(
         `/campaigns${query ? `?${query}` : ""}`

@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 1440
     auth_required: bool = False
+    allow_self_registration: bool = True
 
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
@@ -77,6 +78,21 @@ class Settings(BaseSettings):
         if self.database_url.startswith("sqlite"):
             return "sqlite"
         return self.database_url.split(":", 1)[0]
+
+    def validate_security_for_runtime(self) -> None:
+        """Fail fast if production or strict-auth mode uses a placeholder/weak JWT secret."""
+        weak_defaults = {
+            "",
+            "dev-only-insecure-secret-change-in-production",
+            "CHANGE_ME_TO_A_LONG_RANDOM_SECRET",
+        }
+        is_prod = self.app_env.lower() == "production"
+        if is_prod and (self.jwt_secret_key in weak_defaults or len(self.jwt_secret_key) < 32):
+            raise ValueError(
+                "JWT_SECRET_KEY must be set to a strong random value (32+ chars) in production."
+            )
+        if self.auth_required and self.jwt_secret_key in weak_defaults and is_prod:
+            raise ValueError("AUTH_REQUIRED=true requires a secure JWT_SECRET_KEY.")
 
 
 @lru_cache

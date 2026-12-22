@@ -20,8 +20,10 @@ logger = logging.getLogger("ad_studio_api")
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    cfg = get_settings()
+    cfg.validate_security_for_runtime()
     # Ensure schema exists for local SQLite dev; production deployments use Alembic migrations.
-    if get_settings().is_sqlite:
+    if cfg.is_sqlite:
         Base.metadata.create_all(bind=engine)
     yield
 

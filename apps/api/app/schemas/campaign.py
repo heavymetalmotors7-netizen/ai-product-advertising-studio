@@ -4,7 +4,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 CampaignMode = Literal["growth_reel", "brand_promotion"]
 CampaignStatus = Literal[
@@ -35,12 +35,23 @@ class CampaignBase(BaseModel):
     currency: CurrencyCode = "INR"
     target_launch_date: date | None = None
 
+    @field_validator("name", "target_platform")
+    @classmethod
+    def _reject_blank(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Field must contain at least 2 non-whitespace characters.")
+        return cleaned
+
 
 class CampaignCreate(CampaignBase):
     pass
 
 
 class CampaignUpdate(BaseModel):
+    # Extra fields (including 'mode') are explicitly forbidden to enforce strict mode immutability.
+    model_config = ConfigDict(extra="forbid")
+
     name: str | None = Field(default=None, min_length=2, max_length=160)
     status: CampaignStatus | None = None
     objective: str | None = Field(default=None, max_length=4000)
@@ -50,7 +61,28 @@ class CampaignUpdate(BaseModel):
     budget_amount: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     currency: CurrencyCode | None = None
     target_launch_date: date | None = None
-    # Note: 'mode' is intentionally NOT updatable after creation to preserve strict separation.
+
+    @field_validator(
+        "name",
+        "status",
+        "objective",
+        "target_market",
+        "target_platform",
+        "aspect_ratio",
+        "currency",
+    )
+    @classmethod
+    def _reject_null_fields(cls, v):
+        if v is None:
+            raise ValueError("Field cannot be null.")
+        return v
+
+    @field_validator("name", "target_platform")
+    @classmethod
+    def _reject_blank_update(cls, v: str | None) -> str | None:
+        if v is not None and len(v.strip()) < 2:
+            raise ValueError("Field must contain at least 2 non-whitespace characters.")
+        return v.strip() if v is not None else v
 
 
 class CampaignResponse(CampaignBase):

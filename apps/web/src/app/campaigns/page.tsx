@@ -82,7 +82,7 @@ export default function CampaignsPage() {
           mode: modeFilter || undefined,
           status: statusFilter || undefined,
         }),
-        api.projects.list(),
+        api.projects.list({ limit: 100 }),
       ]);
       setCampaigns(campRes.items);
       setTotal(campRes.total);
@@ -337,7 +337,10 @@ export default function CampaignsPage() {
                   <td className="px-5 py-4">
                     <div className="font-medium text-white">{c.name}</div>
                     <div className="mt-0.5 text-xs text-zinc-500">
-                      {c.project_title}
+                      {c.project_title} ·{" "}
+                      <span className="capitalize">
+                        {c.target_platform.replace(/_/g, " ")}
+                      </span>
                     </div>
                   </td>
                   <td className="px-4 py-4">
@@ -494,6 +497,26 @@ export default function CampaignsPage() {
               placeholder="Creative goal or commercial brief..."
               className="studio-input"
             />
+          </div>
+
+          <div>
+            <label className="studio-label" htmlFor="camp-platform">
+              Target Platform
+            </label>
+            <select
+              id="camp-platform"
+              value={form.target_platform}
+              onChange={(e) =>
+                setForm({ ...form, target_platform: e.target.value })
+              }
+              className="studio-input"
+            >
+              <option value="multi_platform">Multi-Platform</option>
+              <option value="instagram">Instagram Reels / Feed</option>
+              <option value="youtube">YouTube / Shorts</option>
+              <option value="facebook">Facebook</option>
+              <option value="web_commercial">Web / Landing Page</option>
+            </select>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

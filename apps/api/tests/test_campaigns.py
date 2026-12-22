@@ -1,15 +1,34 @@
-def test_campaigns_strict_mode_and_crud(client):
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+
+
+def test_campaigns_strict_mode_and_crud(client, db_session):
     proj = client.post(
         "/api/v1/projects",
         json={"title": "Studio Production Slate", "market": "global", "status": "active"},
     ).json()
 
-    # Invalid mode rejected
+    # Invalid mode rejected at API layer
     bad_mode = client.post(
         "/api/v1/campaigns",
         json={"project_id": proj["id"], "name": "Bad Mode", "mode": "hybrid_ad"},
     )
     assert bad_mode.status_code == 422
+
+    # Invalid mode also rejected directly by database CHECK constraint
+    try:
+        db_session.execute(
+            text(
+                "INSERT INTO campaigns "
+                "(id, project_id, name, mode, status, objective, target_market, target_platform, aspect_ratio, currency, created_at, updated_at) "
+                "VALUES ('bad-1', :pid, 'Direct SQL Bypass', 'hybrid_ad', 'draft', '', 'india', 'multi_platform', '9:16', 'INR', '2026-01-01', '2026-01-01')"
+            ),
+            {"pid": proj["id"]},
+        )
+        db_session.commit()
+        raise AssertionError("Database CHECK constraint failed to reject invalid campaign mode.")
+    except IntegrityError:
+        db_session.rollback()
 
     # Missing project rejected
     missing_proj = client.post(
@@ -56,14 +75,28 @@ def test_campaigns_strict_mode_and_crud(client):
     assert brand_list["total"] == 1
     assert brand_list["items"][0]["name"] == "EV Launch Commercial"
 
-    # Attempt to switch mode via PATCH is ignored (mode remains immutable)
+    # Attempt to switch mode via PATCH is explicitly rejected (422)
+    mode_switch = client.patch(
+        f"/api/v1/campaigns/{g.json()['id']}",
+        json={"mode": "brand_promotion"},
+    )
+    assert mode_switch.status_code == 422
+
+    # Valid status update succeeds and preserves mode
     patched = client.patch(
         f"/api/v1/campaigns/{g.json()['id']}",
-        json={"mode": "brand_promotion", "status": "completed"},
+        json={"status": "completed"},
     )
     assert patched.status_code == 200
     assert patched.json()["mode"] == "growth_reel"
     assert patched.json()["status"] == "completed"
+
+    # Explicit null on NOT NULL field rejected cleanly with 422
+    null_name = client.patch(
+        f"/api/v1/campaigns/{b.json()['id']}",
+        json={"name": None},
+    )
+    assert null_name.status_code == 422
 
     # Negative budget rejected
     neg = client.patch(

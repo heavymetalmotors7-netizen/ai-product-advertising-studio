@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #070709;
+  --bg-surface: #101016;
+  --bg-elevated: #15151d;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --accent-amber: #e5a93c;
+  --accent-teal: #14b8a6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: #f4f4f6;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 65% 40% at 50% -10%, rgba(229, 169, 60, 0.08), transparent 65%),
+    radial-gradient(ellipse 40% 30% at 90% 10%, rgba(20, 184, 166, 0.05), transparent 60%);
+}
+
+@layer components {
+  .studio-card {
+    @apply rounded-2xl border border-white/[0.08] bg-obsidian-850/90 backdrop-blur-sm shadow-card;
+  }
+
+  .studio-input {
+    @apply w-full rounded-xl border border-white/[0.1] bg-obsidian-900 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 transition focus:border-cinema-amber/60 focus:outline-none focus:ring-2 focus:ring-cinema-amber/20;
+  }
+
+  .studio-label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400;
+  }
+
+  .studio-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cinema-amber px-4 py-2.5 text-sm font-semibold text-obsidian-950 transition hover:bg-cinema-gold disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .studio-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-obsidian-800 px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-white/[0.2] hover:bg-obsidian-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .studio-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-300 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}
+
+/* Refined dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0b0f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #242433;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #333348;
+}

@@ -7,7 +7,9 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.security import studio_auth_guard
+from app.models.brand_promotion import BrandAsset, BrandProduct, BrandPromotionBrief
 from app.models.campaign import Campaign
+from app.models.growth_reel import GrowthReelConcept
 from app.models.project import Project
 from app.models.user import User
 from app.schemas.dashboard import (
@@ -50,6 +52,25 @@ def get_dashboard_stats(
         db.scalar(select(func.count(Campaign.id)).where(Campaign.status == "completed")) or 0
     )
     registered_users = db.scalar(select(func.count(User.id))) or 0
+    growth_reel_concepts = db.scalar(select(func.count(GrowthReelConcept.id))) or 0
+    flagged_growth_reels = (
+        db.scalar(
+            select(func.count(GrowthReelConcept.id)).where(
+                GrowthReelConcept.compliance_status == "flagged"
+            )
+        )
+        or 0
+    )
+    brand_products = db.scalar(select(func.count(BrandProduct.id))) or 0
+    brand_assets = db.scalar(select(func.count(BrandAsset.id))) or 0
+    pending_approvals = (
+        db.scalar(
+            select(func.count(BrandPromotionBrief.id)).where(
+                BrandPromotionBrief.approval_status == "submitted_for_review"
+            )
+        )
+        or 0
+    )
 
     project_status_rows = db.execute(
         select(Project.status, func.count(Project.id)).group_by(Project.status)
@@ -119,6 +140,11 @@ def get_dashboard_stats(
         campaigns_in_review=int(campaigns_in_review),
         campaigns_completed=int(campaigns_completed),
         registered_users=int(registered_users),
+        growth_reel_concepts=int(growth_reel_concepts),
+        flagged_growth_reels=int(flagged_growth_reels),
+        brand_products=int(brand_products),
+        brand_assets=int(brand_assets),
+        pending_approvals=int(pending_approvals),
         projects_by_status=projects_by_status,
         campaigns_by_status=campaigns_by_status,
         campaigns_by_market=campaigns_by_market,

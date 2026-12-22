@@ -44,6 +44,11 @@ class DashboardStatsResponse(BaseModel):
     campaigns_in_review: int
     campaigns_completed: int
     registered_users: int
+    growth_reel_concepts: int = 0
+    flagged_growth_reels: int = 0
+    brand_products: int = 0
+    brand_assets: int = 0
+    pending_approvals: int = 0
     projects_by_status: dict[str, int]
     campaigns_by_status: dict[str, int]
     campaigns_by_market: dict[str, int]

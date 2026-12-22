@@ -126,6 +126,11 @@ export interface DashboardStats {
   campaigns_in_review: number;
   campaigns_completed: number;
   registered_users: number;
+  growth_reel_concepts: number;
+  flagged_growth_reels: number;
+  brand_products: number;
+  brand_assets: number;
+  pending_approvals: number;
   projects_by_status: Record<string, number>;
   campaigns_by_status: Record<string, number>;
   campaigns_by_market: Record<string, number>;
@@ -164,3 +169,173 @@ export interface AppSettings {
   watermark_drafts: boolean;
   updated_at: string;
 }
+
+// --- Phase 2: Growth Reels & Brand Promotion ---
+
+export type GrowthReelCategory =
+  | "cinematic_storytelling"
+  | "futuristic_tech"
+  | "fantasy_scifi"
+  | "abstract_visual"
+  | "emotional_storytelling"
+  | "satisfying_vfx"
+  | "creative_transformation"
+  | "surreal_environment"
+  | "original_entertainment"
+  | "visual_experiment";
+
+export type ComplianceStatus =
+  | "pending"
+  | "passed"
+  | "flagged"
+  | "override_approved";
+
+export type HumanReviewStatus =
+  | "not_required"
+  | "pending_review"
+  | "approved"
+  | "rejected";
+
+export interface StoryboardScene {
+  scene_number: number;
+  title: string;
+  duration_sec: number;
+  visual: string;
+  audio: string;
+  caption: string;
+}
+
+export interface ComplianceFinding {
+  field: string;
+  rule_group: string;
+  severity: "block" | "review";
+  matched_term: string;
+  explanation: string;
+}
+
+export interface GrowthReelConcept {
+  id: string;
+  campaign_id: string;
+  campaign_name: string;
+  title: string;
+  category: GrowthReelCategory;
+  language: string;
+  target_duration_sec: number;
+  hook_text: string;
+  script_body: string;
+  storyboard: StoryboardScene[];
+  visual_prompts: string[];
+  compliance_status: ComplianceStatus;
+  compliance_findings: ComplianceFinding[];
+  human_review_status: HumanReviewStatus;
+  human_review_notes: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type PermissionStatus =
+  | "pending"
+  | "authorized"
+  | "restricted"
+  | "revoked";
+
+export type AssetType =
+  | "product_image"
+  | "transparent_product"
+  | "brand_logo"
+  | "packaging_reference"
+  | "product_video"
+  | "client_asset";
+
+export interface BrandProduct {
+  id: string;
+  name: string;
+  brand_name: string;
+  category: string;
+  description: string;
+  verified_specs: string[];
+  client_claims: string[];
+  permission_status: PermissionStatus;
+  licensing_notes: string;
+  owner_scope: string;
+  asset_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BrandAsset {
+  id: string;
+  product_id: string | null;
+  product_name: string;
+  asset_type: AssetType;
+  title: string;
+  file_name: string;
+  mime_type: string;
+  file_size_bytes: number;
+  sha256_hash: string;
+  permission_status: PermissionStatus;
+  licensing_info: string;
+  usage_scope: string;
+  version: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ApprovalStatus =
+  | "draft"
+  | "submitted_for_review"
+  | "changes_requested"
+  | "approved"
+  | "rejected";
+
+export interface BrandRevision {
+  id: string;
+  revision_number: number;
+  action: string;
+  actor_name: string;
+  notes: string;
+  created_at: string;
+}
+
+export interface BrandBrief {
+  id: string;
+  campaign_id: string;
+  campaign_name: string;
+  product_id: string | null;
+  exact_product_name: string;
+  brand_name: string;
+  product_category: string;
+  objective: string;
+  target_audience: string;
+  market: string;
+  language: string;
+  selected_features: string[];
+  client_claims: string[];
+  concept_summary: string;
+  script_body: string;
+  storyboard: Array<Record<string, unknown>>;
+  cta_text: string;
+  destination_url: string;
+  disclosure_required: boolean;
+  disclosure_text: string;
+  approval_status: ApprovalStatus;
+  revision_number: number;
+  approved_by: string | null;
+  approved_at: string | null;
+  revisions: BrandRevision[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  event_type: string;
+  entity_type: string;
+  entity_id: string;
+  actor: string;
+  details: Record<string, unknown>;
+  created_at: string;
+}
+

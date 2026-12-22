@@ -1,18 +1,27 @@
 import type {
   AppSettings,
   AspectRatio,
+  AssetType,
+  AuditLogEntry,
   AuthStatusResponse,
   AuthTokenResponse,
+  BrandAsset,
+  BrandBrief,
+  BrandProduct,
   Campaign,
   CampaignListResponse,
   CampaignMode,
   CampaignStatus,
   CurrencyCode,
   DashboardStats,
+  GrowthReelCategory,
+  GrowthReelConcept,
   HealthResponse,
+  PermissionStatus,
   Project,
   ProjectListResponse,
   ProjectStatus,
+  StoryboardScene,
   TargetMarket,
   UserProfile,
 } from "./types";
@@ -237,5 +246,198 @@ export const api = {
         method: "PATCH",
         body: JSON.stringify(data),
       }),
+  },
+
+  growthReels: {
+    list: (params?: { campaign_id?: string; compliance_status?: string }) => {
+      const qs = new URLSearchParams();
+      if (params?.campaign_id) qs.set("campaign_id", params.campaign_id);
+      if (params?.compliance_status)
+        qs.set("compliance_status", params.compliance_status);
+      const q = qs.toString();
+      return request<GrowthReelConcept[]>(`/growth-reels${q ? `?${q}` : ""}`);
+    },
+    create: (data: {
+      campaign_id: string;
+      title: string;
+      category: GrowthReelCategory;
+      language: string;
+      target_duration_sec: number;
+      hook_text: string;
+      script_body: string;
+      storyboard: StoryboardScene[];
+      visual_prompts: string[];
+    }) =>
+      request<GrowthReelConcept>("/growth-reels", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    update: (
+      id: string,
+      data: Partial<{
+        title: string;
+        category: GrowthReelCategory;
+        language: string;
+        target_duration_sec: number;
+        hook_text: string;
+        script_body: string;
+        storyboard: StoryboardScene[];
+        visual_prompts: string[];
+      }>
+    ) =>
+      request<GrowthReelConcept>(`/growth-reels/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }),
+    review: (
+      id: string,
+      data: { decision: "approved" | "rejected"; notes: string; reviewer_name?: string }
+    ) =>
+      request<GrowthReelConcept>(
+        `/growth-reels/${encodeURIComponent(id)}/review`,
+        {
+          method: "POST",
+          body: JSON.stringify(data),
+        }
+      ),
+    delete: (id: string) =>
+      request<void>(`/growth-reels/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }),
+  },
+
+  products: {
+    list: () => request<BrandProduct[]>("/products"),
+    create: (data: {
+      name: string;
+      brand_name: string;
+      category: string;
+      description: string;
+      verified_specs: string[];
+      client_claims: string[];
+      permission_status: PermissionStatus;
+      licensing_notes: string;
+      owner_scope?: string;
+    }) =>
+      request<BrandProduct>("/products", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    update: (
+      id: string,
+      data: Partial<{
+        name: string;
+        brand_name: string;
+        category: string;
+        description: string;
+        verified_specs: string[];
+        client_claims: string[];
+        permission_status: PermissionStatus;
+        licensing_notes: string;
+      }>
+    ) =>
+      request<BrandProduct>(`/products/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }),
+    delete: (id: string) =>
+      request<void>(`/products/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }),
+  },
+
+  brandAssets: {
+    list: (params?: { product_id?: string; asset_type?: string }) => {
+      const qs = new URLSearchParams();
+      if (params?.product_id) qs.set("product_id", params.product_id);
+      if (params?.asset_type) qs.set("asset_type", params.asset_type);
+      const q = qs.toString();
+      return request<BrandAsset[]>(`/brand-assets${q ? `?${q}` : ""}`);
+    },
+    upload: async (formData: FormData): Promise<BrandAsset> => {
+      const token = getStoredToken();
+      const headers = new Headers();
+      if (token) headers.set("Authorization", `Bearer ${token}`);
+      const res = await fetch(`${API_BASE_URL}${API_PREFIX}/brand-assets/upload`, {
+        method: "POST",
+        headers,
+        body: formData,
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        const detail =
+          body && typeof body === "object" && "detail" in body
+            ? String((body as { detail: unknown }).detail)
+            : `Upload failed with status ${res.status}`;
+        throw new ApiError(detail, res.status);
+      }
+      return body as BrandAsset;
+    },
+    fileUrl: (id: string) =>
+      `${API_BASE_URL}${API_PREFIX}/brand-assets/${encodeURIComponent(id)}/file`,
+    delete: (id: string) =>
+      request<void>(`/brand-assets/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }),
+  },
+
+  brandPromotion: {
+    listBriefs: (params?: { campaign_id?: string; approval_status?: string }) => {
+      const qs = new URLSearchParams();
+      if (params?.campaign_id) qs.set("campaign_id", params.campaign_id);
+      if (params?.approval_status)
+        qs.set("approval_status", params.approval_status);
+      const q = qs.toString();
+      return request<BrandBrief[]>(
+        `/brand-promotion/briefs${q ? `?${q}` : ""}`
+      );
+    },
+    createBrief: (data: {
+      campaign_id: string;
+      product_id: string | null;
+      exact_product_name: string;
+      brand_name: string;
+      product_category: string;
+      objective: string;
+      target_audience: string;
+      market: TargetMarket;
+      language: string;
+      selected_features: string[];
+      client_claims: string[];
+      concept_summary: string;
+      script_body: string;
+      cta_text: string;
+      destination_url: string;
+      disclosure_required: boolean;
+      disclosure_text: string;
+    }) =>
+      request<BrandBrief>("/brand-promotion/briefs", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    approvalAction: (
+      id: string,
+      data: {
+        action: "submit" | "request_changes" | "approve" | "reject";
+        actor_name?: string;
+        notes?: string;
+      }
+    ) =>
+      request<BrandBrief>(
+        `/brand-promotion/briefs/${encodeURIComponent(id)}/approval`,
+        {
+          method: "POST",
+          body: JSON.stringify(data),
+        }
+      ),
+    deleteBrief: (id: string) =>
+      request<void>(`/brand-promotion/briefs/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }),
+  },
+
+  auditLogs: {
+    list: (limit = 50) =>
+      request<AuditLogEntry[]>(`/audit-logs?limit=${limit}`),
   },
 };

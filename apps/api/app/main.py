@@ -12,8 +12,30 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.core.config import get_settings
 from app.core.database import Base, engine
-from app.models import AppSettings, Campaign, Project, User  # noqa: F401
-from app.routers import auth, campaigns, dashboard, health, projects, settings as settings_router
+from app.models import (  # noqa: F401
+    AppSettings,
+    AuditLog,
+    BrandAsset,
+    BrandProduct,
+    BrandPromotionBrief,
+    BrandPromotionRevision,
+    Campaign,
+    GrowthReelConcept,
+    Project,
+    User,
+)
+from app.routers import (
+    assets,
+    audit,
+    auth,
+    brand_promotion,
+    campaigns,
+    dashboard,
+    growth_reels,
+    health,
+    projects,
+    settings as settings_router,
+)
 
 logger = logging.getLogger("ad_studio_api")
 
@@ -77,6 +99,10 @@ def create_app() -> FastAPI:
     app.include_router(dashboard.router, prefix=prefix)
     app.include_router(projects.router, prefix=prefix)
     app.include_router(campaigns.router, prefix=prefix)
+    app.include_router(growth_reels.router, prefix=prefix)
+    app.include_router(brand_promotion.router, prefix=prefix)
+    app.include_router(assets.router, prefix=prefix)
+    app.include_router(audit.router, prefix=prefix)
     app.include_router(settings_router.router, prefix=prefix)
 
     @app.get("/", tags=["root"])

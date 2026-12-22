@@ -134,6 +134,68 @@ export default function DashboardPage() {
         />
       </section>
 
+      {/* Phase 2 Studio Counters (Real DB) */}
+      {stats && (
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Link
+            href="/growth-reels"
+            className="studio-card p-4 transition hover:border-teal-500/40"
+          >
+            <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+              Growth Reel Concepts
+            </p>
+            <p className="mt-1 text-2xl font-semibold text-white tabular-nums">
+              {stats.growth_reel_concepts}
+            </p>
+            <p className="mt-0.5 text-[11px] text-teal-400">
+              {stats.flagged_growth_reels} flagged for review
+            </p>
+          </Link>
+          <Link
+            href="/brand-promotion"
+            className="studio-card p-4 transition hover:border-amber-500/40"
+          >
+            <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+              Pending Approvals
+            </p>
+            <p className="mt-1 text-2xl font-semibold text-white tabular-nums">
+              {stats.pending_approvals}
+            </p>
+            <p className="mt-0.5 text-[11px] text-amber-400">
+              Brand briefs awaiting review
+            </p>
+          </Link>
+          <Link
+            href="/products"
+            className="studio-card p-4 transition hover:border-white/20"
+          >
+            <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+              Product Library
+            </p>
+            <p className="mt-1 text-2xl font-semibold text-white tabular-nums">
+              {stats.brand_products}
+            </p>
+            <p className="mt-0.5 text-[11px] text-zinc-500">
+              Registered references
+            </p>
+          </Link>
+          <Link
+            href="/brand-assets"
+            className="studio-card p-4 transition hover:border-white/20"
+          >
+            <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+              Brand Assets
+            </p>
+            <p className="mt-1 text-2xl font-semibold text-white tabular-nums">
+              {stats.brand_assets}
+            </p>
+            <p className="mt-0.5 text-[11px] text-zinc-500">
+              Validated media uploads
+            </p>
+          </Link>
+        </section>
+      )}
+
       {/* Recent Activity */}
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {/* Recent Projects */}

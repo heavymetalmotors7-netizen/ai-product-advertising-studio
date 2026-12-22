@@ -4,13 +4,16 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   Briefcase,
   Clapperboard,
   Cpu,
   Film,
   FolderKanban,
+  Image as ImageIcon,
   LayoutDashboard,
   Megaphone,
+  Package,
   Settings,
   Share2,
   ShieldCheck,
@@ -32,18 +35,21 @@ const CORE_NAV: NavItem[] = [
 ];
 
 const MODE_NAV: NavItem[] = [
-  { label: "Growth Reels", href: "/growth-reels", icon: Sparkles, badge: "Phase 2" },
-  { label: "Brand Promotion", href: "/brand-promotion", icon: Megaphone, badge: "Phase 2" },
+  { label: "Growth Reels", href: "/growth-reels", icon: Sparkles },
+  { label: "Brand Promotion", href: "/brand-promotion", icon: Megaphone },
+  { label: "Product Library", href: "/products", icon: Package },
+  { label: "Brand Assets", href: "/brand-assets", icon: ImageIcon },
 ];
 
 const MODULE_NAV: NavItem[] = [
   { label: "AI Creative Engine", href: "/creative-engine", icon: Cpu, badge: "Phase 3" },
-  { label: "Social Media", href: "/social-media", icon: Share2, badge: "Phase 4" },
-  { label: "Business Suite", href: "/business", icon: Briefcase, badge: "Phase 5" },
+  { label: "Social Media", href: "/social-media", icon: Share2, badge: "Phase 5" },
+  { label: "Business Suite", href: "/business", icon: Briefcase, badge: "Phase 6" },
 ];
 
 const SYSTEM_NAV: NavItem[] = [
   { label: "Auth & Access", href: "/auth", icon: ShieldCheck },
+  { label: "System Health", href: "/system-health", icon: Activity },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
